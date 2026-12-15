@@ -1,0 +1,26 @@
+name: CAMT.053 & MT940 prüfen
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ISO-20022-Schema camt.053.001.08.xsd laden und prüfen
+        run: |
+          curl -fsSL -o camt.053.001.08.xsd \
+            https://raw.githubusercontent.com/genkgo/camt/15f3d03f60ac88a0e49feec611d8343cd5aed4f9/assets/camt.053.001.08.xsd
+          echo "c3cfac080dc31476bde7444b05d00e1b23558d5e44529e58d0ad562e6013873d  camt.053.001.08.xsd" | sha256sum -c -
+      - name: lxml installieren
+        run: python -m pip install --no-cache-dir lxml
+      - name: Beispiele prüfen
+        run: python werkzeuge/pruefen.py camt.053.001.08.xsd
